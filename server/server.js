@@ -151,8 +151,10 @@ app.use(cors({
   },
   credentials: true
 }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Reject compressed bodies so a crafted gzip payload cannot crash body-parser
+// (CVE-2026-111181). This API only accepts uncompressed JSON from the client.
+app.use(express.json({ inflate: false }));
+app.use(express.urlencoded({ extended: true, inflate: false }));
 
 // Simple authentication middleware - no sessions needed
 app.use('/api', (req, res, next) => {
